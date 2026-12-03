@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>跨境电商综试区政策异质性分析报告</title>
+<style>
+:root { --ink:#1a1a1a; --muted:#5b6470; --line:#d7dbe0; --accent:#8a2b2b; --accent2:#c46b6b; --bg:#ffffff; --soft:#f7f4f2; }
+* { box-sizing:border-box; }
+body { margin:0; padding:36px 6vw 60px; background:var(--bg); color:var(--ink);
+       font-family:"Microsoft YaHei","SimSun",Arial,sans-serif; line-height:1.75; }
+h1 { font-size:26px; margin:0 0 6px; letter-spacing:.5px; }
+h2 { font-size:19px; margin:34px 0 12px; padding-left:10px; border-left:4px solid var(--accent); }
+h3 { font-size:15px; margin:22px 0 8px; }
+.sub { color:var(--muted); font-size:13px; margin-bottom:24px; }
+.tldr { background:var(--soft); border:1px solid #e3d3cf; border-left:5px solid var(--accent);
+        padding:16px 20px; border-radius:6px; margin:18px 0 24px; }
+.tldr strong { color:var(--accent); }
+.cards { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:18px 0 8px; }
+.card { border:1px solid var(--line); border-radius:6px; padding:14px; background:#fff; }
+.card .k { font-size:12px; color:var(--muted); }
+.card .v { font-size:21px; font-weight:700; color:var(--accent); margin:4px 0 2px; }
+.card .d { font-size:12px; color:var(--muted); }
+table { width:100%; border-collapse:collapse; font-size:13px; margin:10px 0 8px; }
+th,td { padding:8px 10px; border-bottom:1px solid var(--line); }
+thead th { border-top:2px solid var(--ink); border-bottom:1.5px solid var(--ink); background:#fafafa; font-weight:700; }
+tbody tr:last-child td { border-bottom:2px solid var(--ink); }
+tbody tr:hover { background:#faf7f6; }
+img { max-width:100%; height:auto; border:1px solid var(--line); border-radius:6px; display:block; margin:14px auto; }
+.figure { margin:22px 0; }
+.note { font-size:12px; color:var(--muted); margin:6px 0 18px; }
+.callout { border:1px solid #e3d3cf; background:#fcf9f8; padding:14px 18px; border-radius:6px; }
+.warn { color:var(--accent); font-weight:700; }
+code { background:#f2f3f5; padding:2px 5px; border-radius:3px; font-family:Consolas,monospace; font-size:12px; }
+ul,ol { padding-left:22px; }
+a { color:var(--accent); text-decoration:none; }
+a:hover { text-decoration:underline; }
+.files { display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; }
+.files a { border:1px solid var(--line); padding:7px 12px; border-radius:4px; background:#fff; font-size:13px; }
+@media (max-width:900px){ .cards{grid-template-columns:repeat(2,1fr);} }
+</style>
+</head>
+<body>
+<h1>跨境电商综合试验区政策与企业价值：异质性分析</h1>
+<div class="sub">探索性结果 | 被解释变量 TobinQ | 样本 2001-2024 | 生成日期 2026-12-01</div>
+
+<div class="tldr">
+  <strong>结论先行：</strong>基准双向固定效应回归中，DID 对 TobinQ 的主效应为
+  <strong>0.039</strong>（聚类 SE 0.024，t=1.64，p=0.1007），<strong>不显著</strong>。
+  因此以下异质性分析只用于识别组间差异与描述性模式，<strong>不能宣称政策整体有效</strong>，也不能把某一组的显著系数直接解释为"该组受益于政策"。
+</div>
+
+<div class="cards">
+  <div class="card"><div class="k">全样本主效应 m3</div><div class="v">0.039</div><div class="d">p=0.1007，不显著</div></div>
+  <div class="card"><div class="k">东部组内 DID</div><div class="v">0.074***</div><div class="d">p=0.0042，组间差异仍不显著</div></div>
+  <div class="card"><div class="k">非国有组内 DID</div><div class="v">0.051*</div><div class="d">p=0.0925，仅边际显著</div></div>
+  <div class="card"><div class="k">组间检验最小 p</div><div class="v">0.1180</div><div class="d">所有维度差异均不显著</div></div>
+</div>
+<div class="note">数据来源：用户提供的上市公司面板 D:\实证常用控制变量_剔除金融剔除ST或PT已缩尾.dta（2001-2024）；政策生效年来自项目内国务院分八批跨境电商综试区批复名单。所有回归数值由本机 Stata 18 于 2026-12-01 运行 did_hetero.do 输出。</div>
+
+<h2>1. 方法与口径</h2>
+<div class="callout">
+  <p><strong>为什么改口径：</strong>简单交互项 <code>c.DID##i.group</code> 会把控制变量与年份效应约束为全样本相同，
+  与"逐组分别回归"不可比，前一轮曾出现方向相反甚至虚假的规模异质性。
+  本版统一使用<strong>完全交互模型</strong>：</p>
+  <p><code>xtreg TobinQ i.group##(c.DID c.Size ... i.year), fe vce(cluster stkcd)</code></p>
+  <p>分组主效应被公司固定效应吸收，但 <code>DID x group</code> 仍可识别。分组变量全部设为<strong>时间不变</strong>：
+  地区、产权、管制行业取公司基期值；规模按公司样本期平均 Size 的中位数划分。
+  这样交互项差值与两组回归系数之差严格一致，例如规模差值
+  0.036818 - 0.032845 = 0.003973。</p>
+</div>
+
+<h2>2. 分组回归结果</h2>
+<div class="figure">
+  <table><thead><tr><th style="text-align:left">维度</th><th style="text-align:right">组别</th><th style="text-align:right">DID 系数</th><th style="text-align:right">聚类 SE</th><th style="text-align:right">t 值</th><th style="text-align:right">p 值</th><th style="text-align:right">N</th><th style="text-align:right">公司数</th><th style="text-align:right">R2_w</th></tr></thead><tbody><tr><td style="text-align:left">地区</td><td style="text-align:right">西部</td><td style="text-align:right">0.011</td><td style="text-align:right">0.087</td><td style="text-align:right">0.13</td><td style="text-align:right">0.8950</td><td style="text-align:right">7,010</td><td style="text-align:right">543</td><td style="text-align:right">0.296</td></tr><tr><td style="text-align:left"></td><td style="text-align:right">中部</td><td style="text-align:right">-0.026</td><td style="text-align:right">0.059</td><td style="text-align:right">-0.44</td><td style="text-align:right">0.6571</td><td style="text-align:right">10,270</td><td style="text-align:right">807</td><td style="text-align:right">0.325</td></tr><tr><td style="text-align:left"></td><td style="text-align:right">东部</td><td style="text-align:right">0.074***</td><td style="text-align:right">0.026</td><td style="text-align:right">2.86</td><td style="text-align:right">0.0042</td><td style="text-align:right">41,773</td><td style="text-align:right">3,911</td><td style="text-align:right">0.283</td></tr><tr><td style="text-align:left">产权性质</td><td style="text-align:right">非国有</td><td style="text-align:right">0.051*</td><td style="text-align:right">0.030</td><td style="text-align:right">1.68</td><td style="text-align:right">0.0925</td><td style="text-align:right">36,284</td><td style="text-align:right">3,924</td><td style="text-align:right">0.307</td></tr><tr><td style="text-align:left"></td><td style="text-align:right">国有</td><td style="text-align:right">0.010</td><td style="text-align:right">0.038</td><td style="text-align:right">0.27</td><td style="text-align:right">0.7874</td><td style="text-align:right">22,803</td><td style="text-align:right">1,346</td><td style="text-align:right">0.290</td></tr><tr><td style="text-align:left">企业规模</td><td style="text-align:right">小规模</td><td style="text-align:right">0.033</td><td style="text-align:right">0.041</td><td style="text-align:right">0.80</td><td style="text-align:right">0.4219</td><td style="text-align:right">24,071</td><td style="text-align:right">2,634</td><td style="text-align:right">0.431</td></tr><tr><td style="text-align:left"></td><td style="text-align:right">大规模</td><td style="text-align:right">0.037</td><td style="text-align:right">0.026</td><td style="text-align:right">1.43</td><td style="text-align:right">0.1541</td><td style="text-align:right">35,016</td><td style="text-align:right">2,636</td><td style="text-align:right">0.230</td></tr><tr><td style="text-align:left">管制行业</td><td style="text-align:right">非管制</td><td style="text-align:right">0.033</td><td style="text-align:right">0.031</td><td style="text-align:right">1.08</td><td style="text-align:right">0.2818</td><td style="text-align:right">39,216</td><td style="text-align:right">3,656</td><td style="text-align:right">0.292</td></tr><tr><td style="text-align:left"></td><td style="text-align:right">管制</td><td style="text-align:right">0.042</td><td style="text-align:right">0.037</td><td style="text-align:right">1.15</td><td style="text-align:right">0.2494</td><td style="text-align:right">19,871</td><td style="text-align:right">1,614</td><td style="text-align:right">0.289</td></tr></tbody></table>
+  <div class="note">注：***、**、* 分别表示 1%、5%、10% 显著性水平；p 值为 Stata 公司聚类稳健 t 分布双侧值。
+  仅 地区-东部（0.074***，p=0.0042）、产权性质-非国有（0.051*，p=0.0925） 达到 10% 显著性。数据来源：用户提供的上市公司面板 D:\实证常用控制变量_剔除金融剔除ST或PT已缩尾.dta（2001-2024）；政策生效年来自项目内国务院分八批跨境电商综试区批复名单。所有回归数值由本机 Stata 18 于 2026-12-01 运行 did_hetero.do 输出。</div>
+</div>
+
+<h2>3. 组间差异检验</h2>
+<div class="figure">
+  <table><thead><tr><th style="text-align:left">维度</th><th style="text-align:right">组间对比</th><th style="text-align:right">DID 系数差值</th><th style="text-align:right">聚类 SE</th><th style="text-align:right">t 值</th><th style="text-align:right">p 值</th></tr></thead><tbody><tr><td style="text-align:left">产权性质</td><td style="text-align:right">国有 vs 非国有</td><td style="text-align:right">-0.040</td><td style="text-align:right">0.049</td><td style="text-align:right">-0.83</td><td style="text-align:right">0.4069</td></tr><tr><td style="text-align:left">企业规模</td><td style="text-align:right">大规模 vs 小规模</td><td style="text-align:right">0.004</td><td style="text-align:right">0.048</td><td style="text-align:right">0.08</td><td style="text-align:right">0.9345</td></tr><tr><td style="text-align:left">管制行业</td><td style="text-align:right">管制 vs 非管制</td><td style="text-align:right">0.009</td><td style="text-align:right">0.048</td><td style="text-align:right">0.19</td><td style="text-align:right">0.8508</td></tr><tr><td style="text-align:left">地区</td><td style="text-align:right">中部 vs 西部</td><td style="text-align:right">-0.037</td><td style="text-align:right">0.104</td><td style="text-align:right">-0.36</td><td style="text-align:right">0.7197</td></tr><tr><td style="text-align:left">地区</td><td style="text-align:right">东部 vs 西部</td><td style="text-align:right">0.063</td><td style="text-align:right">0.090</td><td style="text-align:right">0.69</td><td style="text-align:right">0.4881</td></tr><tr><td style="text-align:left">地区</td><td style="text-align:right">东部 vs 中部</td><td style="text-align:right">0.100</td><td style="text-align:right">0.064</td><td style="text-align:right">1.56</td><td style="text-align:right">0.1180</td></tr></tbody></table>
+  <div class="note">注：差值方向为"前者 - 后者"；地区"东部 vs 中部"由完全交互模型内 <code>lincom</code> 得到。
+  所有 p 值均大于 0.10，最小 p=0.1180。数据来源：用户提供的上市公司面板 D:\实证常用控制变量_剔除金融剔除ST或PT已缩尾.dta（2001-2024）；政策生效年来自项目内国务院分八批跨境电商综试区批复名单。所有回归数值由本机 Stata 18 于 2026-12-01 运行 did_hetero.do 输出。</div>
+</div>
+
+<h2>4. 学术三线表与森林图</h2>
+<div class="figure">
+  <img src="异质性分析三线表.svg" alt="异质性分析三线表">
+  <div class="note">表 3：Panel A 分组回归，Panel B 完全交互模型组间差异。可下载
+    <a href="异质性分析三线表.png">PNG</a> / <a href="异质性分析三线表.svg">SVG</a>。</div>
+</div>
+<div class="figure">
+  <img src="异质性分析结果图.svg" alt="异质性分析森林图">
+  <div class="note">图 4：左为 9 个分组的 DID 系数及 95% CI，右为 6 个组间差值及 95% CI。可下载
+    <a href="异质性分析结果图.png">PNG</a> / <a href="异质性分析结果图.svg">SVG</a>。</div>
+</div>
+
+<h2>5. 解释、边界与反向声音</h2>
+<ol>
+  <li><span class="warn">主效应不显著是硬约束。</span>基准列(3) p=0.1007；描述性 2x2 均值差分虽为 +0.074***，
+      但共同时间趋势被年份固定效应吸收，正式估计不支持整体政策提升 TobinQ。</li>
+  <li><strong>组内显著不等于组间异质性。</strong>东部组内 DID=0.074***（p=0.0042），
+      非国有组内 DID=0.051*（p=0.0925）；
+      但"东部 vs 西部"p=0.4881，"东部 vs 中部"p=0.1180，
+      "国有 vs 非国有"p=0.4069，均不能拒绝组间系数相等。</li>
+  <li><strong>东部结果可能来自样本结构与共同冲击。</strong>东部 N=41,773，占全样本约
+      70.7%，且试点城市与政策时点分布更集中。
+      组内正系数更可能反映东部企业价值共同趋势，而不是可归因于综试区的因果效应。</li>
+  <li><strong>政策传导链有边界。</strong>综试区是分批扩容的地方试点，政策强度与覆盖随批次变化；
+      理论链条为"城市试点 -> 所在地企业经营/融资环境 -> TobinQ"，但本样本是全部上市公司而非跨境电商企业，
+      因而识别的是城市层面政策的平均关联，不能直接映射为具体受益标的或产业链受益排序。</li>
+  <li><strong>交错 DID 与样本期限制。</strong>八批生效年 2015/2016/2019/2020/2020/2022/2023/2025；
+      第 8 批 2025 年生效，样本期截至 2024，按"尚未处理"处理组计入，其 DID 恒为 0。
+      若作为论文主结果，建议补充事件研究、平行趋势检验与异质性处理时点稳健估计量。</li>
+  <li><strong>多重检验。</strong>共 9 组分组回归；东部 p=0.0042 在 Bonferroni 阈值 0.0056 下仍显著，
+      但这只强化"东部组内关联"的描述，不改变"组间差异不显著"与"整体主效应不显著"两个结论。</li>
+</ol>
+
+<h2>6. 我的判断</h2>
+<p>我倾向于把这份异质性分析放在论文/报告的<strong>附录或稳健性部分</strong>：它可以说明
+"政策效应在可观测分组间没有稳健差异"，并提示未来按区域制度环境或企业数字化程度做更细机制检验；
+但不应作为"政策对东部/非国有企业有效"的主结论，更不能在基准回归不显著时被包装成正向发现。</p>
+
+<h2>7. 复现与文件</h2>
+<p>复现命令：<code>"C:\Program Files\Stata18\StataSE-64.exe" /e do did_hetero.do</code>，
+再由 <code>make_hetero_tables.py</code> 读取两个 CSV 生成图表与报告。</p>
+<div class="files">
+  <a href="did_hetero.do">Stata do 文件</a>
+  <a href="did_hetero_groups.csv">分组回归 CSV</a>
+  <a href="did_hetero_interact.csv">组间检验 CSV</a>
+  <a href="异质性分析三线表.png">三线表 PNG</a>
+  <a href="异质性分析三线表.svg">三线表 SVG</a>
+  <a href="异质性分析结果图.png">森林图 PNG</a>
+  <a href="异质性分析结果图.svg">森林图 SVG</a>
+</div>
+<div class="note" style="margin-top:24px">本报告为学术实证结果整理，不构成投资建议；所有数值均可由上述 Stata 脚本与原始 dta 复现。</div>
+</body>
+</html>

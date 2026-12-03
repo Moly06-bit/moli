@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>基准回归结果报告</title>
+<style>
+  :root{
+    --ink:#1f2430; --muted:#6b7280; --line:#d9dde3; --accent:#534AB7;
+    --paper:#ffffff; --page:#f5f6f8; --soft:#f0f1f5;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--page);color:var(--ink);
+    font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+    line-height:1.7;font-size:15px;}
+  .wrap{max-width:940px;margin:0 auto;padding:48px 32px 72px;}
+  header{border-bottom:2px solid var(--ink);padding-bottom:20px;margin-bottom:36px;}
+  h1{font-size:25px;font-weight:650;margin:0 0 8px;}
+  .sub{color:var(--muted);font-size:14px;}
+  .tag{display:inline-block;background:var(--soft);color:var(--accent);
+    font-size:12px;padding:3px 10px;border-radius:12px;margin:0 6px 0 0;}
+  section{background:var(--paper);border:1px solid var(--line);border-radius:10px;
+    padding:26px 28px;margin-bottom:24px;}
+  h2{font-size:18px;font-weight:600;margin:0 0 6px;
+    display:flex;align-items:center;gap:10px;}
+  h2 .n{color:#fff;background:var(--accent);width:26px;height:26px;border-radius:7px;
+    font-size:14px;display:inline-flex;align-items:center;justify-content:center;font-weight:600;}
+  .desc{color:var(--muted);font-size:13.5px;margin:0 0 20px;}
+  table{border-collapse:collapse;width:100%;font-size:14px;}
+  .three{border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);}
+  .three th{border-bottom:1.5px solid var(--ink);padding:10px 12px;font-weight:600;
+    text-align:center;white-space:nowrap;}
+  .three td{border:none;padding:7px 12px;text-align:center;}
+  .three td.lbl{text-align:left;}
+  .three tr.group td{border-top:1px solid var(--line);}
+  .coef{font-family:"SF Mono",Consolas,monospace;}
+  .stars{color:#b4232a;font-weight:600;}
+  .se{color:var(--muted);font-size:12.5px;}
+  caption{caption-side:bottom;text-align:left;color:var(--muted);font-size:12.5px;
+    padding-top:12px;line-height:1.6;}
+  .stat td{text-align:left;padding:5px 12px;border:none;}
+  .stat td.v{text-align:right;font-family:"SF Mono",Consolas,monospace;}
+  .fig{width:100%;max-width:680px;display:block;margin:8px auto 0;}
+  .note{font-size:12.5px;color:var(--muted);margin:16px 0 0;}
+  .concl li{margin-bottom:8px;}
+  code{background:var(--soft);padding:2px 6px;border-radius:4px;font-size:13px;}
+  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:32px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>股权集中度与企业价值：基准回归结果</h1>
+  <div class="sub">
+    <span class="tag">双向固定效应</span>
+    <span class="tag">公司 FE + 年份 FE</span>
+    <span class="tag">公司层面聚类稳健标准误</span>
+  </div>
+  <p class="sub" style="margin-top:12px">
+    数据源：上市公司控制变量（已剔除金融、ST/PT 并缩尾）　|　样本期：2001–2024　|　
+    被解释变量：TobinQ（企业价值）　|　核心解释变量：Top1（第一大股东持股比例）
+  </p>
+</header>
+
+<section>
+  <h2><span class="n">1</span>基准回归结果（三线表）</h2>
+  <p class="desc">被解释变量：TobinQ。括号内为公司层面聚类稳健标准误。</p>
+  <table class="three">
+    <thead>
+      <tr>
+        <th style="text-align:left;">变量</th>
+        <th>(1) TobinQ</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="lbl">Top1<span class="se">（核心解释变量）</span></td>
+        <td class="coef">-0.751<span class="stars">***</span><br><span class="se">(0.093)</span></td>
+      </tr>
+      <tr>
+        <td class="lbl">Size</td>
+        <td class="coef">-0.573<span class="stars">***</span><br><span class="se">(0.023)</span></td>
+      </tr>
+      <tr>
+        <td class="lbl">Lev</td>
+        <td class="coef">0.461<span class="stars">***</span><br><span class="se">(0.076)</span></td>
+      </tr>
+      <tr>
+        <td class="lbl">Growth</td>
+        <td class="coef">0.163<span class="stars">***</span><br><span class="se">(0.013)</span></td>
+      </tr>
+      <tr>
+        <td class="lbl">常数项</td>
+        <td class="coef">13.289<span class="stars">***</span><br><span class="se">(0.462)</span></td>
+      </tr>
+      <tr class="group">
+        <td class="lbl">年份固定效应</td>
+        <td>控制</td>
+      </tr>
+      <tr>
+        <td class="lbl">公司固定效应</td>
+        <td>控制</td>
+      </tr>
+      <tr class="group">
+        <td class="lbl">观测值 N</td>
+        <td>57,176</td>
+      </tr>
+      <tr>
+        <td class="lbl">公司数</td>
+        <td>5,270</td>
+      </tr>
+      <tr>
+        <td class="lbl">R²（within）</td>
+        <td>0.243</td>
+      </tr>
+      <tr>
+        <td class="lbl">F 值</td>
+        <td>210.46</td>
+      </tr>
+    </tbody>
+    <caption>
+      注：***、**、* 分别表示在 1%、5%、10% 水平上显著。采用双向固定效应模型，
+      同时控制公司个体效应与年份效应，并标准误按证券代码（stkcd）聚类调整。
+    </caption>
+  </table>
+</section>
+
+<section>
+  <h2><span class="n">2</span>基准回归系数图</h2>
+  <p class="desc">圆点为系数点估计，横向线段为 95% 置信区间，虚线为零参考线。</p>
+  <svg class="fig" viewBox="0 0 680 335" xmlns="http://www.w3.org/2000/svg" role="img">
+    <text x="40" y="28" font-size="15" font-weight="600" fill="#1f2430">基准回归系数图（双向固定效应）</text>
+    <text x="40" y="48" font-size="12" fill="#6b7280">被解释变量：TobinQ　圆点为系数，横线为 95% 置信区间</text>
+    <line x1="391.2" y1="80" x2="391.2" y2="252" stroke="#b4b2a9" stroke-width="0.5" stroke-dasharray="3 3"/>
+    <text x="44" y="104" font-size="13" font-weight="600" fill="#534AB7">Top1</text>
+    <text x="44" y="118" font-size="11" fill="#888780">核心解释变量</text>
+    <line x1="165.7" y1="100" x2="254.2" y2="100" stroke="#534AB7" stroke-width="1.5"/>
+    <line x1="165.7" y1="96" x2="165.7" y2="104" stroke="#534AB7" stroke-width="1.5"/>
+    <line x1="254.2" y1="96" x2="254.2" y2="104" stroke="#534AB7" stroke-width="1.5"/>
+    <circle cx="210.0" cy="100" r="5" fill="#534AB7"/>
+    <text x="568" y="104" font-size="12" font-weight="600" fill="#534AB7">-0.751***</text>
+    <text x="44" y="149" font-size="13" font-weight="600" fill="#1f2430">Size</text>
+    <text x="44" y="163" font-size="11" fill="#888780">控制变量</text>
+    <line x1="242.1" y1="145" x2="264.1" y2="145" stroke="#185FA5" stroke-width="1.5"/>
+    <line x1="242.1" y1="141" x2="242.1" y2="149" stroke="#185FA5" stroke-width="1.5"/>
+    <line x1="264.1" y1="141" x2="264.1" y2="149" stroke="#185FA5" stroke-width="1.5"/>
+    <circle cx="253.0" cy="145" r="5" fill="#185FA5"/>
+    <text x="568" y="149" font-size="12" font-weight="600" fill="#185FA5">-0.573***</text>
+    <text x="44" y="194" font-size="13" font-weight="600" fill="#1f2430">Lev</text>
+    <text x="44" y="208" font-size="11" fill="#888780">控制变量</text>
+    <line x1="466.4" y1="190" x2="538.1" y2="190" stroke="#185FA5" stroke-width="1.5"/>
+    <line x1="466.4" y1="186" x2="466.4" y2="194" stroke="#185FA5" stroke-width="1.5"/>
+    <line x1="538.1" y1="186" x2="538.1" y2="194" stroke="#185FA5" stroke-width="1.5"/>
+    <circle cx="502.4" cy="190" r="5" fill="#185FA5"/>
+    <text x="568" y="194" font-size="12" font-weight="600" fill="#185FA5">0.461***</text>
+    <text x="44" y="239" font-size="13" font-weight="600" fill="#1f2430">Growth</text>
+    <text x="44" y="253" font-size="11" fill="#888780">控制变量</text>
+    <line x1="424.0" y1="235" x2="436.8" y2="235" stroke="#185FA5" stroke-width="1.5"/>
+    <line x1="424.0" y1="231" x2="424.0" y2="239" stroke="#185FA5" stroke-width="1.5"/>
+    <line x1="436.8" y1="231" x2="436.8" y2="239" stroke="#185FA5" stroke-width="1.5"/>
+    <circle cx="430.4" cy="235" r="5" fill="#185FA5"/>
+    <text x="568" y="239" font-size="12" font-weight="600" fill="#185FA5">0.163***</text>
+    <line x1="150" y1="270" x2="560" y2="270" stroke="#d3d1c7" stroke-width="0.5"/>
+    <line x1="150" y1="267" x2="150" y2="273" stroke="#d3d1c7" stroke-width="0.5"/>
+    <line x1="270.6" y1="267" x2="270.6" y2="273" stroke="#d3d1c7" stroke-width="0.5"/>
+    <line x1="391.2" y1="267" x2="391.2" y2="273" stroke="#d3d1c7" stroke-width="0.5"/>
+    <line x1="511.8" y1="267" x2="511.8" y2="273" stroke="#d3d1c7" stroke-width="0.5"/>
+    <text x="150" y="287" font-size="11" fill="#888780" text-anchor="middle">-1.0</text>
+    <text x="270.6" y="287" font-size="11" fill="#888780" text-anchor="middle">-0.5</text>
+    <text x="391.2" y="287" font-size="11" fill="#888780" text-anchor="middle">0</text>
+    <text x="511.8" y="287" font-size="11" fill="#888780" text-anchor="middle">0.5</text>
+    <text x="40" y="316" font-size="11" fill="#888780">*** p&lt;0.01　公司固定效应与年份固定效应均控制；标准误按公司聚类</text>
+  </svg>
+</section>
+
+<section>
+  <h2><span class="n">3</span>描述性统计</h2>
+  <table class="three">
+    <thead>
+      <tr><th style="text-align:left;">变量</th><th>观测值</th><th>均值</th><th>标准差</th><th>最小值</th><th>最大值</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="lbl">TobinQ</td><td>59,238</td><td>1.921</td><td>1.239</td><td>0.789</td><td>16.647</td></tr>
+      <tr><td class="lbl">Top1</td><td>57,209</td><td>0.346</td><td>0.151</td><td>0.074</td><td>0.758</td></tr>
+      <tr><td class="lbl">Size</td><td>59,241</td><td>22.048</td><td>1.300</td><td>19.171</td><td>26.452</td></tr>
+      <tr><td class="lbl">Lev</td><td>59,241</td><td>0.425</td><td>0.206</td><td>0.027</td><td>0.990</td></tr>
+      <tr><td class="lbl">Growth</td><td>59,133</td><td>0.153</td><td>0.385</td><td>-0.750</td><td>3.808</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2><span class="n">4</span>相关系数矩阵</h2>
+  <p class="desc">Pearson 相关系数，下三角；*** 表示在 1% 水平显著。</p>
+  <table class="three">
+    <thead>
+      <tr><th style="text-align:left;"></th><th>TobinQ</th><th>Top1</th><th>Size</th><th>Lev</th><th>Growth</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="lbl">TobinQ</td><td>1.000</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="lbl">Top1</td><td>-0.133<span class="stars">***</span></td><td>1.000</td><td></td><td></td><td></td></tr>
+      <tr><td class="lbl">Size</td><td>-0.299<span class="stars">***</span></td><td>0.147<span class="stars">***</span></td><td>1.000</td><td></td><td></td></tr>
+      <tr><td class="lbl">Lev</td><td>-0.218<span class="stars">***</span></td><td>0.032<span class="stars">***</span></td><td>0.420<span class="stars">***</span></td><td>1.000</td><td></td></tr>
+      <tr><td class="lbl">Growth</td><td>0.046<span class="stars">***</span></td><td>0.037<span class="stars">***</span></td><td>0.025<span class="stars">***</span></td><td>0.040<span class="stars">***</span></td><td>1.000</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2><span class="n">5</span>结论要点</h2>
+  <ul class="concl">
+    <li>核心解释变量 Top1 的系数为 <b>-0.751</b>，在 1% 水平显著为负，表明第一大股东持股比例（股权集中度）越高，企业价值（TobinQ）越低。</li>
+    <li>控制变量中，Size 显著为负（-0.573），Lev（0.461）与 Growth（0.163）显著为正，均通过 1% 显著性检验。</li>
+    <li>模型控制了公司与年份双向固定效应，组内 R² 为 0.243，F 值为 210.46，整体拟合与显著性良好。</li>
+    <li>样本覆盖 5,270 家公司、57,176 个公司—年度观测，标准误按公司聚类调整，结论较为稳健。</li>
+  </ul>
+  <p class="note">复现命令：<code>xtset stkcd year</code>　<code>xtreg TobinQ Top1 Size Lev Growth i.year, fe vce(cluster stkcd)</code></p>
+</section>
+
+<footer>本报告由 Stata 18 计算结果自动生成　|　生成日期：2026-11-15</footer>
+
+</div>
+</body>
+</html>

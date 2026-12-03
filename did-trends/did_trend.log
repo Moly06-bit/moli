@@ -1,0 +1,723 @@
+
+  ___  ____  ____  ____  ____ ®
+ /__    /   ____/   /   ____/      18.0
+___/   /   /___/   /   /___/       SE—Standard Edition
+
+ Statistics and Data Science       Copyright 1985-2023 StataCorp LLC
+                                   StataCorp
+                                   4905 Lakeway Drive
+                                   College Station, Texas 77845 USA
+                                   800-STATA-PC        https://www.stata.com
+                                   979-696-4600        stata@stata.com
+
+Stata license: Single-user  perpetual
+Serial number: 501806366048
+  Licensed to: 石用软件
+               shiyrj.top
+
+Notes:
+      1. Stata is running in batch mode.
+      2. Unicode is supported; see help unicode_advice.
+      3. Maximum number of variables is set to 5,000 but can be increased;
+          see help set_maxvar.
+
+. do E:\2026-11-13-15-20-18\did_trend.do 
+
+. * ============================================================
+. *  导出逐年（2001-2024）处理组 / 对照组的 TobinQ 均值
+. *  供双向差分折线图与趋势图使用
+. * ============================================================
+. clear all
+
+. set more off
+
+. set linesize 255
+
+. capture log close _all
+
+. log using "C:\Users\34912\AppData\Local\Temp\did_trend.log", text replace
+(file C:\Users\34912\AppData\Local\Temp\did_trend.log not found)
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  C:\Users\34912\AppData\Local\Temp\did_trend.log
+  log type:  text
+ opened on:   1 Dec 2026, 10:34:09
+
+. 
+. do "E:\2026-11-13-15-20-18\生成政策变量.do"
+
+. * ============================================================
+. *  跨境电商综合试验区 政策试点变量生成 (多期/交错 DID)
+. * ------------------------------------------------------------
+. *  数据来源：国务院分 8 批设立跨境电商综合试验区的批复
+. *  被处理数据：D:\实证常用控制变量_剔除金融剔除ST或PT已缩尾.dta
+. *             变量 year (2001-2024) / 所属城市 (带"市"后缀)
+. *
+. *  变量定义：
+. *    Treat      政策组别虚拟变量：城市 c 曾被纳入试点城市=1，否则=0
+. *               （城市层面，不随年份变化）
+. *    Post       政策时点虚拟变量：仅当"试点城市"且 year >= 该市政策
+. *               生效年份时=1，否则=0
+. *    DID        交叉项 = Treat * Post  （标准交错 DID 核心解释变量）
+. *    policy_year 该城市的政策生效年份（对照组为缺失）
+. *
+. *  生效年份规则：上半年(1-6月)批复 -> 当年生效；
+. *                下半年(7-12月)批复 -> 次年生效
+. *
+. *  注意：第 8 批 2025 年生效，而样本期截至 2024 年，
+. *        这些城市在样本内 Post 恒为 0。可用下方开关决定是否
+. *        把它们计入处理组（Treat=1）。详见文末说明。
+. * ============================================================
+. 
+. clear all
+
+. set more off
+
+. set linesize 255
+
+. 
+. * ---------- 0. 读入数据 ----------
+. use "D:\实证常用控制变量_剔除金融剔除ST或PT已缩尾.dta", clear
+(淘宝知行数据分析，每月上新大量独有数据，均价低至5.88元。知行数据分析https://zxshuju.taobao.com/)
+
+. 
+. * ---------- 1. 开关设置 ----------
+. * 第 8 批(2025 年生效)城市在样本期(2001-2024)内没有"政策后"观测。
+. * 按本题定义"被纳入试点城市即 Treat=1"，默认仍计入处理组：
+. * 其 Post/DID 在样本期内恒为 0，即多期 DID 中标准的"尚未处理"处理组。
+. * 若希望改记为对照组(Treat=0)，把下一行设为 1。
+. local drop_batch8 0
+
+. 
+. * ---------- 2. 生成"政策生效年份"映射 ----------
+. * 规则说明：上半年批复当年生效，下半年批复次年生效
+. gen int policy_year = .
+(59,241 missing values generated)
+
+. label variable policy_year "该城市跨境电商综试区政策生效年份(对照组为缺失)"
+
+. 
+. * --- 第 1 批 | 批复 2015-03-07 | 上半年->当年 | 生效 2015 ---
+. local clist 杭州市
+
+. foreach c of local clist {
+  2.         replace policy_year = 2015 if 所属城市 == "`c'" & missing(policy_year)
+  3. }
+(2,093 real changes made)
+
+. 
+. * --- 第 2 批 | 批复 2016-01-06 | 上半年->当年 | 生效 2016 ---
+. local clist 上海市 合肥市 大连市 天津市 宁波市 广州市 成都市 深圳市
+
+. foreach c of local clist {
+  2.         replace policy_year = 2016 if 所属城市 == "`c'" & missing(policy_year)
+  3. }
+(4,945 real changes made)
+(772 real changes made)
+(486 real changes made)
+(934 real changes made)
+(970 real changes made)
+(1,562 real changes made)
+(1,178 real changes made)
+(4,370 real changes made)
+
+. local clist 苏州市 郑州市 重庆市 青岛市
+
+. foreach c of local clist {
+  2.         replace policy_year = 2016 if 所属城市 == "`c'" & missing(policy_year)
+  3. }
+(1,075 real changes made)
+(381 real changes made)
+(895 real changes made)
+(579 real changes made)
+
+. 
+. * --- 第 3 批 | 批复 2018-07-24 | 下半年->次年 | 生效 2019 ---
+. local clist 东莞市 义乌市 兰州市 北京市 南京市 南宁市 南昌市 厦门市
+
+. foreach c of local clist {
+  2.         replace policy_year = 2019 if 所属城市 == "`c'" & missing(policy_year)
+  3. }
+(448 real changes made)
+(73 real changes made)
+(315 real changes made)
+(5,011 real changes made)
+(1,288 real changes made)
+(218 real changes made)
+(473 real changes made)
+(737 real changes made)
+
+. local clist 呼和浩特市 哈尔滨市 唐山市 威海市 无锡市 昆明市 武汉市 沈阳市
+
+. foreach c of local clist {
+  2.         replace policy_year = 2019 if 所属城市 == "`c'" & missing(policy_year)
+  3. }
+(109 real changes made)
+(481 real changes made)
+(171 real changes made)
+(142 real changes made)
+(576 real changes made)
+(419 real changes made)
+(989 real changes made)
+(417 real changes made)
+
+. local clist 海口市 珠海市 西安市 贵阳市 长春市 长沙市
+
+. foreach c of local clist {
+  2.         replace policy_year = 2019 if 所属城市 == "`c'" & missing(policy_year)
+  3. }
+(367 real changes made)
+(497 real changes made)
+(645 real changes made)
+(336 real changes made)
+(419 real changes made)
+(940 real changes made)
+
+. 
+. * --- 第 4 批 | 批复 2019-12-15 | 下半年->次年 | 生效 2020 ---
+. local clist 佛山市 南通市 太原市 岳阳市 徐州市 抚顺市 汕头市 泉州市
+
+. foreach c of local clist {
+  2.         replace policy_year = 2020 if 所属城市 == "`c'" & missing(policy_year)
+  3. }
+(522 real changes made)
+(357 real changes made)
+(306 real changes made)
+(161 real changes made)
+(124 real changes made)
+(21 real changes made)
+(377 real changes made)
+(121 real changes made)
+
+. local clist 泸州市 洛阳市 济南市 海东市 温州市 烟台市 石家庄市 福州市
+
+. foreach c of local clist {
+  2.         replace policy_year = 2020 if 所属城市 == "`c'" & missing(policy_year)
+  3. }
+(40 real changes made)
+(144 real changes made)
+(511 real changes made)
+(14 real changes made)
+(191 real changes made)
+(411 real changes made)
+(281 real changes made)
+(661 real changes made)
+
+. local clist 绍兴市 芜湖市 赣州市 赤峰市 银川市 黄石市
+
+. foreach c of local clist {
+  2.         replace policy_year = 2020 if 所属城市 == "`c'" & missing(policy_year)
+  3. }
+(656 real changes made)
+(245 real changes made)
+(129 real changes made)
+(37 real changes made)
+(116 real changes made)
+(118 real changes made)
+
+. 
+. * --- 第 5 批 | 批复 2020-04-27 | 上半年->当年 | 生效 2020 ---
+. local clist 三亚市 东营市 中山市 临沂市 丽水市 乌鲁木齐市 九江市 南阳市
+
+. foreach c of local clist {
+  2.         replace policy_year = 2020 if 所属城市 == "`c'" & missing(policy_year)
+  3. }
+(32 real changes made)
+(68 real changes made)
+(254 real changes made)
+(75 real changes made)
+(54 real changes made)
+(469 real changes made)
+(14 real changes made)
+(76 real changes made)
+
+. local clist 台州市 吉林市 嘉兴市 大同市 天水市 安庆市 宜昌市 宿迁市
+
+. foreach c of local clist {
+  2.         replace policy_year = 2020 if 所属城市 == "`c'" & missing(policy_year)
+  3. }
+(430 real changes made)
+(147 real changes made)
+(312 real changes made)
+(51 real changes made)
+(28 real changes made)
+(39 real changes made)
+(123 real changes made)
+(74 real changes made)
+
+. local clist 常州市 延安市 德阳市 惠州市 梅州市 江门市 淮安市 湖州市
+
+. foreach c of local clist {
+  2.         replace policy_year = 2020 if 所属城市 == "`c'" & missing(policy_year)
+  3. }
+(519 real changes made)
+(17 real changes made)
+(54 real changes made)
+(147 real changes made)
+(110 real changes made)
+(115 real changes made)
+(32 real changes made)
+(325 real changes made)
+
+. local clist 湘潭市 湛江市 漳州市 潍坊市 盐城市 盘锦市 绵阳市 肇庆市
+
+. foreach c of local clist {
+  2.         replace policy_year = 2020 if 所属城市 == "`c'" & missing(policy_year)
+  3. }
+(86 real changes made)
+(46 real changes made)
+(89 real changes made)
+(214 real changes made)
+(88 real changes made)
+(23 real changes made)
+(139 real changes made)
+(118 real changes made)
+
+. local clist 茂名市 莆田市 营口市 衢州市 西宁市 连云港市 遵义市 郴州市
+
+. foreach c of local clist {
+  2.         replace policy_year = 2020 if 所属城市 == "`c'" & missing(policy_year)
+  3. }
+(22 real changes made)
+(29 real changes made)
+(15 real changes made)
+(80 real changes made)
+(150 real changes made)
+(133 real changes made)
+(45 real changes made)
+(38 real changes made)
+
+. local clist 龙岩市
+
+. foreach c of local clist {
+  2.         replace policy_year = 2020 if 所属城市 == "`c'" & missing(policy_year)
+  3. }
+(85 real changes made)
+
+. 
+. * --- 第 6 批 | 批复 2022-01-22 | 上半年->当年 | 生效 2022 ---
+. local clist 上饶市 云浮市 南充市 宝鸡市 宣城市 扬州市 揭阳市 日照市
+
+. foreach c of local clist {
+  2.         replace policy_year = 2022 if 所属城市 == "`c'" & missing(policy_year)
+  3. }
+(94 real changes made)
+(15 real changes made)
+(34 real changes made)
+(89 real changes made)
+(61 real changes made)
+(188 real changes made)
+(46 real changes made)
+(24 real changes made)
+
+. local clist 景德镇市 河源市 泰州市 淄博市 清远市 潮州市 眉山市 舟山市
+
+. foreach c of local clist {
+  2.         replace policy_year = 2022 if 所属城市 == "`c'" & missing(policy_year)
+  3. }
+(63 real changes made)
+(6 real changes made)
+(103 real changes made)
+(408 real changes made)
+(20 real changes made)
+(66 real changes made)
+(29 real changes made)
+(28 real changes made)
+
+. local clist 襄阳市 鄂尔多斯市 金华市 镇江市 阳江市 韶关市 马鞍山市
+
+. foreach c of local clist {
+  2.         replace policy_year = 2022 if 所属城市 == "`c'" & missing(policy_year)
+  3. }
+(146 real changes made)
+(94 real changes made)
+(136 real changes made)
+(110 real changes made)
+(11 real changes made)
+(67 real changes made)
+(111 real changes made)
+
+. 
+. * --- 第 7 批 | 批复 2022-11-14 | 下半年->次年 | 生效 2023 ---
+. local clist 伊犁哈萨克自治州 包头市 南平市 吉安市 宁德市 宜宾市 宜春市 廊坊市
+
+. foreach c of local clist {
+  2.         replace policy_year = 2023 if 所属城市 == "`c'" & missing(policy_year)
+  3. }
+(27 real changes made)
+(132 real changes made)
+(90 real changes made)
+(18 real changes made)
+(49 real changes made)
+(80 real changes made)
+(32 real changes made)
+(59 real changes made)
+
+. local clist 德州市 拉萨市 新余市 枣庄市 柳州市 株洲市 沧州市 泰安市
+
+. foreach c of local clist {
+  2.         replace policy_year = 2023 if 所属城市 == "`c'" & missing(policy_year)
+  3. }
+(66 real changes made)
+(225 real changes made)
+(74 real changes made)
+(26 real changes made)
+(90 real changes made)
+(134 real changes made)
+(88 real changes made)
+(84 real changes made)
+
+. local clist 济宁市 滨州市 焦作市 聊城市 菏泽市 萍乡市 蚌埠市 衡阳市
+
+. foreach c of local clist {
+  2.         replace policy_year = 2023 if 所属城市 == "`c'" & missing(policy_year)
+  3. }
+(104 real changes made)
+(127 real changes made)
+(107 real changes made)
+(94 real changes made)
+(17 real changes made)
+(39 real changes made)
+(105 real changes made)
+(50 real changes made)
+
+. local clist 许昌市 贺州市 达州市 运城市 铜仁市 鞍山市
+
+. foreach c of local clist {
+  2.         replace policy_year = 2023 if 所属城市 == "`c'" & missing(policy_year)
+  3. }
+(72 real changes made)
+(24 real changes made)
+(9 real changes made)
+(56 real changes made)
+(5 real changes made)
+(90 real changes made)
+
+. 
+. * --- 第 8 批 | 批复 2025-04-25 | 上半年->当年 | 生效 2025 (样本期内无政策后观测) ---
+. if `drop_batch8' == 0 {
+.         local clist 三明市 丹东市 保定市 北海市 广安市 开封市 新乡市 梧州市
+.         foreach c of local clist {
+  2.                 replace policy_year = 2025 if 所属城市 == "`c'" & missing(policy_year)
+  3.         }
+(47 real changes made)
+(21 real changes made)
+(132 real changes made)
+(81 real changes made)
+(20 real changes made)
+(14 real changes made)
+(62 real changes made)
+(24 real changes made)
+.         local clist 滁州市 秦皇岛市 邵阳市 鄂州市
+.         foreach c of local clist {
+  2.                 replace policy_year = 2025 if 所属城市 == "`c'" & missing(policy_year)
+  3.         }
+(80 real changes made)
+(39 real changes made)
+(4 real changes made)
+(12 real changes made)
+. }
+
+. 
+. * ---------- 2b. 可选：近似匹配（数据里以县级市/市区名登记） ----------
+. * 政策原文为"XX自治州/XX地区"，而上市公司注册地按县级市登记。
+. * 下面两行默认注释；若认可该对应关系，去掉星号即可纳入。
+. * replace policy_year = 2023 if 所属城市 == "大理市" & missing(policy_year)   // 第7批 大理白族自治州
+. * replace policy_year = 2022 if 所属城市 == "喀什市" & missing(policy_year)   // 第6批 喀什地区
+. 
+. * ---------- 2c. 关于文末"撤销批复"的说明 ----------
+. * 原文末段提到国函〔2025〕40号撤销海口市、三亚市、阿拉山口市综试区，
+. * 该变动发生于 2025 年，超出本样本期(2001-2024)，对 Post 无影响，
+. * 故本文件按 8 批原始名单生成；若要延伸到 2025 年后的数据需另行调整。
+. * 另："海南全岛"(第8批, 2025生效)亦在样本期外，海口/三亚已由第3/5批覆盖。
+. 
+. * ---------- 3. 生成核心变量 ----------
+. gen byte Treat = !missing(policy_year)
+
+. label variable Treat "政策组别虚拟变量: 1=试点城市, 0=非试点城市"
+
+. 
+. gen byte Post = (Treat == 1) & (year >= policy_year) & !missing(policy_year)
+
+. label variable Post "政策时点虚拟变量: 试点城市进入政策实施后期=1, 否则=0"
+
+. 
+. gen byte DID = Treat * Post
+
+. label variable DID "交叉项 Treat*Post (交错DID核心解释变量)"
+
+. 
+. * 说明：由于 Post 的定义已限定"仅试点城市"，Treat*Post 与 Post 数值相同，
+. *       这是多期DID的常规写法；Treat 单独用于分组，DID 为回归中的核心变量。
+. 
+. * ---------- 4. 结果核查 ----------
+. display "===== 政策生效年份分布(城市层面) ====="
+===== 政策生效年份分布(城市层面) =====
+
+. preserve
+
+.     bysort 所属城市: keep if _n == 1
+(58,817 observations deleted)
+
+.     tabulate policy_year, missing
+
+     该城市 |
+     跨境电 |
+     商综试 |
+     区政策 |
+     生效年 |
+    份(对照 |
+     组为缺 |
+        失) |      Freq.     Percent        Cum.
+------------+-----------------------------------
+       2015 |          1        0.24        0.24
+       2016 |         12        2.83        3.07
+       2019 |         22        5.19        8.25
+       2020 |         63       14.86       23.11
+       2022 |         23        5.42       28.54
+       2023 |         30        7.08       35.61
+       2025 |         12        2.83       38.44
+          . |        261       61.56      100.00
+------------+-----------------------------------
+      Total |        424      100.00
+
+.     display "处理组城市数 = " 
+处理组城市数 = 
+
+.     count if Treat == 1
+  163
+
+. restore
+
+. 
+. display "===== 全样本 Treat / Post / DID 分布 ====="
+===== 全样本 Treat / Post / DID 分布 =====
+
+. tabulate Treat
+
+     政策组 |
+     别虚拟 |
+      变量: |
+   1=试点城 |
+        市, |
+   0=非试点 |
+       城市 |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |      8,764       14.79       14.79
+          1 |     50,477       85.21      100.00
+------------+-----------------------------------
+      Total |     59,241      100.00
+
+. tabulate Post
+
+     政策时 |
+     点虚拟 |
+      变量: |
+     试点城 |
+     市进入 |
+     政策实 |
+   施后期=1 |
+   , 否则=0 |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |     34,919       58.94       58.94
+          1 |     24,322       41.06      100.00
+------------+-----------------------------------
+      Total |     59,241      100.00
+
+. tabulate DID
+
+     交叉项 |
+ Treat*Post |
+   (交错DID |
+     核心解 |
+    释变量) |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |     34,919       58.94       58.94
+          1 |     24,322       41.06      100.00
+------------+-----------------------------------
+      Total |     59,241      100.00
+
+. tabulate year DID if Treat == 1, row
+
++----------------+
+| Key            |
+|----------------|
+|   frequency    |
+| row percentage |
++----------------+
+
+           |   交叉项 Treat*Post
+      年份 |    (交错DID核心解
+ (从Accper |        释变量)
+     提取) |         0          1 |     Total
+-----------+----------------------+----------
+      2001 |       814          0 |       814 
+           |    100.00       0.00 |    100.00 
+-----------+----------------------+----------
+      2002 |       847          0 |       847 
+           |    100.00       0.00 |    100.00 
+-----------+----------------------+----------
+      2003 |       873          0 |       873 
+           |    100.00       0.00 |    100.00 
+-----------+----------------------+----------
+      2004 |       948          0 |       948 
+           |    100.00       0.00 |    100.00 
+-----------+----------------------+----------
+      2005 |       963          0 |       963 
+           |    100.00       0.00 |    100.00 
+-----------+----------------------+----------
+      2006 |       974          0 |       974 
+           |    100.00       0.00 |    100.00 
+-----------+----------------------+----------
+      2007 |     1,038          0 |     1,038 
+           |    100.00       0.00 |    100.00 
+-----------+----------------------+----------
+      2008 |     1,129          0 |     1,129 
+           |    100.00       0.00 |    100.00 
+-----------+----------------------+----------
+      2009 |     1,221          0 |     1,221 
+           |    100.00       0.00 |    100.00 
+-----------+----------------------+----------
+      2010 |     1,486          0 |     1,486 
+           |    100.00       0.00 |    100.00 
+-----------+----------------------+----------
+      2011 |     1,715          0 |     1,715 
+           |    100.00       0.00 |    100.00 
+-----------+----------------------+----------
+      2012 |     1,872          0 |     1,872 
+           |    100.00       0.00 |    100.00 
+-----------+----------------------+----------
+      2013 |     1,880          0 |     1,880 
+           |    100.00       0.00 |    100.00 
+-----------+----------------------+----------
+      2014 |     1,932          0 |     1,932 
+           |    100.00       0.00 |    100.00 
+-----------+----------------------+----------
+      2015 |     2,016         79 |     2,095 
+           |     96.23       3.77 |    100.00 
+-----------+----------------------+----------
+      2016 |     1,397        912 |     2,309 
+           |     60.50      39.50 |    100.00 
+-----------+----------------------+----------
+      2017 |     1,599      1,078 |     2,677 
+           |     59.73      40.27 |    100.00 
+-----------+----------------------+----------
+      2018 |     1,701      1,140 |     2,841 
+           |     59.87      40.13 |    100.00 
+-----------+----------------------+----------
+      2019 |       892      2,092 |     2,984 
+           |     29.89      70.11 |    100.00 
+-----------+----------------------+----------
+      2020 |       280      3,014 |     3,294 
+           |      8.50      91.50 |    100.00 
+-----------+----------------------+----------
+      2021 |       313      3,452 |     3,765 
+           |      8.31      91.69 |    100.00 
+-----------+----------------------+----------
+      2022 |       185      3,943 |     4,128 
+           |      4.48      95.52 |    100.00 
+-----------+----------------------+----------
+      2023 |        40      4,319 |     4,359 
+           |      0.92      99.08 |    100.00 
+-----------+----------------------+----------
+      2024 |        40      4,293 |     4,333 
+           |      0.92      99.08 |    100.00 
+-----------+----------------------+----------
+     Total |    26,155     24,322 |    50,477 
+           |     51.82      48.18 |    100.00 
+
+. 
+. display "===== 各批次首次进入政策后的观测数 ====="
+===== 各批次首次进入政策后的观测数 =====
+
+. tabulate policy_year if DID == 1
+
+     该城市 |
+     跨境电 |
+     商综试 |
+     区政策 |
+     生效年 |
+    份(对照 |
+     组为缺 |
+        失) |      Freq.     Percent        Cum.
+------------+-----------------------------------
+       2015 |      1,493        6.14        6.14
+       2016 |     11,298       46.45       52.59
+       2019 |      6,622       27.23       79.82
+       2020 |      4,124       16.96       96.77
+       2022 |        469        1.93       98.70
+       2023 |        316        1.30      100.00
+------------+-----------------------------------
+      Total |     24,322      100.00
+
+. 
+. * ---------- 5. 保存 ----------
+. * 如需另存带政策变量的新数据，取消下一行注释
+. * save "D:\实证常用控制变量_政策变量.dta", replace
+. 
+. * ======================= do 文件结束 =======================
+. 
+end of do-file
+
+. 
+. capture file close fh
+
+. file open fh using "E:\2026-11-13-15-20-18\did_trend.csv", write replace text
+(file E:\2026-11-13-15-20-18\did_trend.csv not found)
+
+. file write fh "year,mean_treat,n_treat,se_treat,mean_ctrl,n_ctrl,se_ctrl" _n
+
+. 
+. forvalues y = 2001/2024 {
+  2.     quietly summarize TobinQ if year == `y' & Treat == 1
+  3.     local mt = r(mean)
+  4.     local nt = r(N)
+  5.     local st = r(sd)/sqrt(r(N))
+  6.     quietly summarize TobinQ if year == `y' & Treat == 0
+  7.     local mc = r(mean)
+  8.     local nc = r(N)
+  9.     local sc = r(sd)/sqrt(r(N))
+ 10.     local line "`y',`mt',`nt',`st',`mc',`nc',`sc'"
+ 11.     file write fh "`line'" _n
+ 12.     display "`line'"
+ 13. }
+2001,1.691078968364425,814,.017368863834005,1.698592734336853,145,.0379755246085114
+2002,1.459843088491185,847,.0133614130904588,1.452531898406244,155,.028926001191028
+2003,1.297544902132959,873,.0090583748004388,1.30494831353426,160,.020464465587735
+2004,1.193544213907628,948,.0064097115915231,1.194603110722133,175,.0145086729068216
+2005,1.128193136440012,963,.0063482882584079,1.107171815767717,178,.0121194104116084
+2006,1.340549798288384,974,.0122888965485483,1.30814211887698,186,.0261384431252919
+2007,2.227001757176166,1038,.0322501944798016,2.286896945870653,196,.0768614222220897
+2008,1.342416435717692,1129,.0127671146189019,1.373460118969281,216,.031494504510758
+2009,2.227521775883793,1221,.0320356503789767,2.360643522847782,220,.0852089909049844
+2010,2.268349750767165,1486,.0344761469273477,2.43389560927206,268,.0928286388583153
+2011,1.62219333686912,1715,.0175499543017254,1.643567188065263,316,.0432235932992775
+2012,1.570078764683925,1872,.0163517507457039,1.627499607959013,348,.0420336523027419
+2013,1.862572224121144,1880,.0240083394408741,1.791112603440796,354,.0570844140242475
+2014,2.180940900283324,1932,.0293373066898556,2.018927857116029,364,.0599480979739973
+2015,3.156944700158012,2095,.0531898760190974,2.981821660052009,374,.1082274883313459
+2016,2.478666893973295,2309,.0328675344634389,2.527650840081293,403,.0775845450667622
+2017,1.974355821450076,2677,.0208974847662,2.034499454656884,451,.0553551608963786
+2018,1.557807229325537,2841,.0140587502166997,1.504268504237348,489,.0304970314067009
+2019,1.849614158392592,2984,.0204621099217521,1.6604508025027,489,.0372188271590434
+2020,2.07619784821282,3292,.026209922935341,1.889634092313967,534,.0545191338373777
+2021,2.188584482289881,3765,.0242859320852004,2.114844840165083,616,.0582414228866297
+2022,1.84196267915211,4128,.0171980491583319,1.794033701737489,683,.0417423771524415
+2023,1.880829336966471,4359,.0155608483632215,1.807870039364387,725,.0389397658314586
+2024,1.912309949210409,4333,.0169318947718526,1.788794433007997,718,.0396915677928268
+
+. 
+. file close fh
+
+. display "===== 完成 ====="
+===== 完成 =====
+
+. log close
+      name:  <unnamed>
+       log:  C:\Users\34912\AppData\Local\Temp\did_trend.log
+  log type:  text
+ closed on:   1 Dec 2026, 10:34:11
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+. 
+end of do-file

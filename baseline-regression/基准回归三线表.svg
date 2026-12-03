@@ -1,0 +1,55 @@
+<svg viewBox="0 0 680 530" width="680" height="530" xmlns="http://www.w3.org/2000/svg" font-family="SimSun, 'Songti SC', serif">
+<text x="340" y="28" text-anchor="middle" font-size="15" fill="#000">表 1  基准回归结果（双向固定效应）</text>
+
+<line x1="41" y1="48" x2="639" y2="48" stroke="#000" stroke-width="1.7"/>
+
+<text x="68" y="70" font-size="13" font-weight="bold" fill="#000">变量</text>
+<text x="530" y="70" text-anchor="middle" font-size="13" font-weight="bold" fill="#000">(1) TobinQ</text>
+
+<line x1="41" y1="82" x2="639" y2="82" stroke="#000" stroke-width="0.8"/>
+
+<g font-size="13" fill="#000">
+<text x="68" y="104">Top1</text>
+<text x="530" y="104" text-anchor="middle">-0.751***</text>
+<text x="530" y="122" text-anchor="middle" font-size="11" fill="#222">(0.093)</text>
+
+<text x="68" y="150">Size</text>
+<text x="530" y="150" text-anchor="middle">-0.573***</text>
+<text x="530" y="168" text-anchor="middle" font-size="11" fill="#222">(0.023)</text>
+
+<text x="68" y="196">Lev</text>
+<text x="530" y="196" text-anchor="middle">0.461***</text>
+<text x="530" y="214" text-anchor="middle" font-size="11" fill="#222">(0.076)</text>
+
+<text x="68" y="242">Growth</text>
+<text x="530" y="242" text-anchor="middle">0.163***</text>
+<text x="530" y="260" text-anchor="middle" font-size="11" fill="#222">(0.013)</text>
+
+<text x="68" y="288">常数项</text>
+<text x="530" y="288" text-anchor="middle">13.289***</text>
+<text x="530" y="306" text-anchor="middle" font-size="11" fill="#222">(0.462)</text>
+
+<text x="68" y="334">年份固定效应</text>
+<text x="530" y="334" text-anchor="middle">控制</text>
+
+<text x="68" y="358">公司固定效应</text>
+<text x="530" y="358" text-anchor="middle">控制</text>
+
+<text x="68" y="382">N</text>
+<text x="530" y="382" text-anchor="middle">57,176</text>
+
+<text x="68" y="406">公司数</text>
+<text x="530" y="406" text-anchor="middle">5,270</text>
+
+<text x="68" y="430">R² (within)</text>
+<text x="530" y="430" text-anchor="middle">0.243</text>
+
+<text x="68" y="454">F 统计量</text>
+<text x="530" y="454" text-anchor="middle">210.46</text>
+</g>
+
+<line x1="41" y1="470" x2="639" y2="470" stroke="#000" stroke-width="1.7"/>
+
+<text x="41" y="492" font-size="10.5" fill="#222">注：***、**、* 分别表示在 1%、5%、10% 水平上显著；括号内为公司层面聚类稳健标准误。</text>
+<text x="41" y="510" font-size="10.5" fill="#222">被解释变量为 TobinQ；回归同时控制公司固定效应与年份固定效应，标准误按公司（stkcd）聚类调整。</text>
+</svg>

@@ -1,0 +1,67 @@
+
+  ___  ____  ____  ____  ____ ®
+ /__    /   ____/   /   ____/      18.0
+___/   /   /___/   /   /___/       SE—Standard Edition
+
+ Statistics and Data Science       Copyright 1985-2023 StataCorp LLC
+                                   StataCorp
+                                   4905 Lakeway Drive
+                                   College Station, Texas 77845 USA
+                                   800-STATA-PC        https://www.stata.com
+                                   979-696-4600        stata@stata.com
+
+Stata license: Single-user  perpetual
+Serial number: 501806366048
+  Licensed to: 石用软件
+               shiyrj.top
+
+Notes:
+      1. Stata is running in batch mode.
+      2. Unicode is supported; see help unicode_advice.
+      3. Maximum number of variables is set to 5,000 but can be increased;
+          see help set_maxvar.
+
+. do E:\2026-11-13-15-20-18\export_cities.do 
+
+. clear all
+
+. set more off
+
+. use "D:\实证常用控制变量_剔除金融剔除ST或PT已缩尾.dta", clear
+(淘宝知行数据分析，每月上新大量独有数据，均价低至5.88元。知行数据分析https://zx
+> shuju.taobao.com/)
+
+. 
+. preserve
+
+.     contract 所属城市, freq(nobs)
+
+.     sort 所属城市
+
+.     export delimited using "C:\Users\34912\AppData\Local\Temp\city_list.csv",
+>  replace
+(file C:\Users\34912\AppData\Local\Temp\city_list.csv not found)
+file C:\Users\34912\AppData\Local\Temp\city_list.csv saved
+
+. restore
+
+. 
+. preserve
+
+.     contract 省份, freq(nobs)
+
+.     sort 省份
+
+.     export delimited using "C:\Users\34912\AppData\Local\Temp\prov_list.csv",
+>  replace
+(file C:\Users\34912\AppData\Local\Temp\prov_list.csv not found)
+file C:\Users\34912\AppData\Local\Temp\prov_list.csv saved
+
+. restore
+
+. 
+. display "CITY_COUNT_DONE"
+CITY_COUNT_DONE
+
+. 
+end of do-file
