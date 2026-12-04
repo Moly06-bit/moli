@@ -1,0 +1,743 @@
+
+  ___  ____  ____  ____  ____ ®
+ /__    /   ____/   /   ____/      18.0
+___/   /   /___/   /   /___/       SE—Standard Edition
+
+ Statistics and Data Science       Copyright 1985-2023 StataCorp LLC
+                                   StataCorp
+                                   4905 Lakeway Drive
+                                   College Station, Texas 77845 USA
+                                   800-STATA-PC        https://www.stata.com
+                                   979-696-4600        stata@stata.com
+
+Stata license: Single-user  perpetual
+Serial number: 501806366048
+  Licensed to: 石用软件
+               shiyrj.top
+
+Notes:
+      1. Stata is running in batch mode.
+      2. Unicode is supported; see help unicode_advice.
+      3. Maximum number of variables is set to 5,000 but can be increased;
+          see help set_maxvar.
+
+. do E:\2026-12-04-11-41-00\.workbuddy\stata_check\01_prep.do 
+
+. clear all
+
+. set more off
+
+. set linesize 255
+
+. set varabbrev off
+
+. local W "E:/2026-12-04-11-41-00/.workbuddy/stata_check"
+
+. 
+. * ============================================================
+. * A. 被解释变量：企业漂绿 (GWS)
+. * ============================================================
+. dis "=== A: greenwashing data ==="
+=== A: greenwashing data ===
+
+. use "D:\金融大数据\最终结果：gws漂绿2024.dta", clear
+
+. gen double stkcd = real(code)
+
+. label variable stkcd "证券代码(数值)"
+
+. rename gws GWS
+
+. rename esgdis ESGdis
+
+. rename esgper ESGper
+
+. rename huazhenge HzE
+
+. rename bloomberge BloomE
+
+. rename industry ind_name
+
+. keep stkcd year GWS ESGdis ESGper HzE BloomE ind_name
+
+. duplicates report stkcd year
+
+Duplicates in terms of stkcd year
+
+--------------------------------------
+   Copies | Observations       Surplus
+----------+---------------------------
+        1 |        13202             0
+--------------------------------------
+
+. duplicates drop stkcd year, force
+
+Duplicates in terms of stkcd year
+
+(0 observations are duplicates)
+
+. dis "A obs = " _N
+A obs = 13202
+
+. save "`W'/A_gws.dta", replace
+(file E:/2026-12-04-11-41-00/.workbuddy/stata_check/A_gws.dta not found)
+file E:/2026-12-04-11-41-00/.workbuddy/stata_check/A_gws.dta saved
+
+. 
+. * ============================================================
+. * B. 控制变量 + 省份/城市 + 产权/管制行业
+. * ============================================================
+. dis "=== B: controls data ==="
+=== B: controls data ===
+
+. use "D:\新建文件夹\上市公司 控制变量_剔除金融剔除ST或PT已缩尾 (1).dta", clear
+(淘宝知行数据分析，每月上新大量独有数据，均价低至5.88元。知行数据分析https://zxshuju.taobao.com/)
+
+. capture rename 省份 province
+
+. capture rename 所属城市 city
+
+. capture rename 企业区域 region
+
+. capture rename 管制行业 regulated
+
+. capture rename 行业代码 ind_code
+
+. capture rename 证券代码 code_str_b
+
+. keep stkcd year province city region regulated ind_code Industry ///
+>      Size Lev ROA ROE ATO Cashflow INV FIXED Growth Loss Board Indep Dual ///
+>      Top1 Top5 Balance1 TobinQ SOE ListAge FirmAge INST Mshare Mfee Occupy Big4 Employ
+
+. duplicates report stkcd year
+
+Duplicates in terms of stkcd year
+
+--------------------------------------
+   Copies | Observations       Surplus
+----------+---------------------------
+        1 |        59241             0
+--------------------------------------
+
+. duplicates drop stkcd year, force
+
+Duplicates in terms of stkcd year
+
+(0 observations are duplicates)
+
+. dis "B obs = " _N
+B obs = 59241
+
+. save "`W'/B_ctrl.dta", replace
+(file E:/2026-12-04-11-41-00/.workbuddy/stata_check/B_ctrl.dta not found)
+file E:/2026-12-04-11-41-00/.workbuddy/stata_check/B_ctrl.dta saved
+
+. 
+. * ============================================================
+. * C. 融资约束指数 (机制变量)
+. * ============================================================
+. dis "=== C: financing constraints ==="
+=== C: financing constraints ===
+
+. import excel "D:\金融大数据\上市公司融资约束2000-2025（已剔除STPT已缩尾）.xlsx", firstrow clear
+(32 vars, 67,245 obs)
+
+. capture rename SA指数 SA
+
+. capture rename KZ指数 KZ
+
+. capture rename FC指数 FC
+
+. capture rename WW指数 WW
+
+. keep stkcd year SA KZ FC WW
+
+. capture destring stkcd, replace
+
+. capture destring year, replace
+
+. duplicates report stkcd year
+
+Duplicates in terms of stkcd year
+
+--------------------------------------
+   Copies | Observations       Surplus
+----------+---------------------------
+        1 |        67245             0
+--------------------------------------
+
+. duplicates drop stkcd year, force
+
+Duplicates in terms of stkcd year
+
+(0 observations are duplicates)
+
+. dis "C obs = " _N
+C obs = 67245
+
+. save "`W'/C_fc.dta", replace
+(file E:/2026-12-04-11-41-00/.workbuddy/stata_check/C_fc.dta not found)
+file E:/2026-12-04-11-41-00/.workbuddy/stata_check/C_fc.dta saved
+
+. 
+. * ============================================================
+. * D. 合并
+. * ============================================================
+. dis "=== D: merge ==="
+=== D: merge ===
+
+. use "`W'/A_gws.dta", clear
+
+. merge 1:1 stkcd year using "`W'/B_ctrl.dta", gen(_mB)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                        48,345
+        from master                     1,153  (_mB==1)
+        from using                     47,192  (_mB==2)
+
+    Matched                            12,049  (_mB==3)
+    -----------------------------------------
+
+. tab _mB
+
+   Matching result from |
+                  merge |      Freq.     Percent        Cum.
+------------------------+-----------------------------------
+        Master only (1) |      1,153        1.91        1.91
+         Using only (2) |     47,192       78.14       80.05
+            Matched (3) |     12,049       19.95      100.00
+------------------------+-----------------------------------
+                  Total |     60,394      100.00
+
+. merge 1:1 stkcd year using "`W'/C_fc.dta", gen(_mC)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                        11,001
+        from master                     2,075  (_mC==1)
+        from using                      8,926  (_mC==2)
+
+    Matched                            58,319  (_mC==3)
+    -----------------------------------------
+
+. tab _mC
+
+   Matching result from |
+                  merge |      Freq.     Percent        Cum.
+------------------------+-----------------------------------
+        Master only (1) |      2,075        2.99        2.99
+         Using only (2) |      8,926       12.88       15.87
+            Matched (3) |     58,319       84.13      100.00
+------------------------+-----------------------------------
+                  Total |     69,320      100.00
+
+. keep if _mB == 3
+(57,271 observations deleted)
+
+. dis "after requiring controls: " _N
+after requiring controls: 12049
+
+. 
+. * --- 省份口径处理组：绿色金融改革创新试验区六省(区) ---
+. gen byte treat = 0
+
+. foreach p in 浙江 江西 广东 贵州 新疆 甘肃 {
+  2.     replace treat = 1 if strpos(province, "`p'") > 0 & !missing(province)
+  3. }
+(1,252 real changes made)
+(216 real changes made)
+(1,633 real changes made)
+(122 real changes made)
+(174 real changes made)
+(91 real changes made)
+
+. gen byte post = (year >= 2017) if !missing(year)
+
+. gen byte DID = treat * post
+
+. label variable DID "绿色金融试验区政策(省份口径)"
+
+. label variable treat "试点省份"
+
+. label variable post "政策后(2017+)"
+
+. 
+. * --- 城市口径处理组(严格口径, 稳健性) ---
+. gen byte treat_city = 0
+
+. foreach c in 湖州 衢州 广州 南昌 九江 贵阳 安顺 哈密 昌吉 克拉玛依 兰州 {
+  2.     replace treat_city = 1 if strpos(city, "`c'") > 0 & !missing(city)
+  3. }
+(44 real changes made)
+(24 real changes made)
+(347 real changes made)
+(103 real changes made)
+(0 real changes made)
+(64 real changes made)
+(25 real changes made)
+(0 real changes made)
+(29 real changes made)
+(14 real changes made)
+(31 real changes made)
+
+. gen byte DID_city = treat_city * post
+
+. label variable DID_city "绿色金融试验区政策(城市口径)"
+
+. 
+. * --- ESG 评级分歧(创新异质性变量) ---
+. egen double z_Hz = std(HzE)
+
+. egen double z_Bloom = std(BloomE)
+
+. gen double ESGgap = abs(z_Hz - z_Bloom)
+
+. label variable ESGgap "ESG评级分歧"
+
+. 
+. * --- 行业(字母) ---
+. gen str1 ind1 = substr(ind_code, 1, 1)
+
+. replace ind1 = substr(Industry,1,1) if missing(ind1) | ind1==""
+(0 real changes made)
+
+. egen long ind_id = group(ind1)
+
+. 
+. * --- 其他分组 ---
+. gen byte big = (Size > 22.0) if !missing(Size)
+
+. gen byte highgap = (ESGgap > 0.8) if !missing(ESGgap)
+
+. 
+. xtset stkcd year
+
+Panel variable: stkcd (unbalanced)
+ Time variable: year, 2009 to 2024, but with gaps
+         Delta: 1 unit
+
+. 
+. dis "=== province values ==="
+=== province values ===
+
+. levelsof province, clean
+上海市 云南省 内蒙古自治区 北京市 吉林省 四川省 天津市 宁夏回族自治区 安徽省 山东省 山西省 广东省 广西壮族自治区 开曼群岛 新疆维吾尔自治区 江苏省 江西省 河北省 河南省 浙江省 海南省 湖北省 湖南省 甘肃省 福建省 西藏自治区 贵州省 辽宁省 重庆市 陕西省 青海省 
+> 香港特别行政区 黑龙江省
+
+. dis "=== year x treat counts ==="
+=== year x treat counts ===
+
+. tab year treat
+
+           |       试点省份
+      时间 |         0          1 |     Total
+-----------+----------------------+----------
+      2009 |       218         73 |       291 
+      2010 |       265         93 |       358 
+      2011 |       360        125 |       485 
+      2012 |       439        160 |       599 
+      2013 |       479        179 |       658 
+      2014 |       488        187 |       675 
+      2015 |       553        216 |       769 
+      2016 |       513        194 |       707 
+      2017 |       561        231 |       792 
+      2018 |       620        273 |       893 
+      2019 |       681        292 |       973 
+      2020 |       699        297 |       996 
+      2021 |       801        343 |     1,144 
+      2022 |       388        171 |       559 
+      2023 |       595        264 |       859 
+      2024 |       901        390 |     1,291 
+-----------+----------------------+----------
+     Total |     8,561      3,488 |    12,049 
+
+. dis "=== treat_city counts ==="
+=== treat_city counts ===
+
+. tab treat_city treat
+
+           |       试点省份
+treat_city |         0          1 |     Total
+-----------+----------------------+----------
+         0 |     8,561      2,807 |    11,368 
+         1 |         0        681 |       681 
+-----------+----------------------+----------
+     Total |     8,561      3,488 |    12,049 
+
+. dis "=== missingness of key vars ==="
+=== missingness of key vars ===
+
+. foreach v in GWS DID SA KZ FC WW Size Lev ROA ATO Cashflow Growth Board Indep Dual Top1 TobinQ SOE ListAge INST province city region regulated {
+  2.     quietly count if missing(`v')
+  3.     dis "`v': missing = " r(N)
+  4. }
+GWS: missing = 0
+DID: missing = 0
+SA: missing = 23
+KZ: missing = 23
+FC: missing = 23
+WW: missing = 27
+Size: missing = 0
+Lev: missing = 0
+ROA: missing = 0
+ATO: missing = 0
+Cashflow: missing = 0
+Growth: missing = 3
+Board: missing = 201
+Indep: missing = 201
+Dual: missing = 0
+Top1: missing = 0
+TobinQ: missing = 0
+SOE: missing = 0
+ListAge: missing = 0
+INST: missing = 202
+province: missing = 0
+city: missing = 0
+region: missing = 11
+regulated: missing = 0
+
+. dis "=== describe ==="
+=== describe ===
+
+. describe
+
+Contains data from E:/2026-12-04-11-41-00/.workbuddy/stata_check/A_gws.dta
+ Observations:        12,049                  
+    Variables:            58                  4 Dec 2026 15:30
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+year            int     %10.0g                时间
+HzE             double  %10.0g                E得分
+ind_name        str60   %60s                  证监会行业新
+BloomE          double  %10.0g                彭博E
+ESGdis          float   %9.0g                 
+ESGper          float   %9.0g                 
+GWS             float   %9.0g                 
+stkcd           double  %10.0g                证券代码(数值)
+ind_code        str3    %9s                   行业代码
+province        str24   %24s                  所属省份
+city            str30   %30s                  所属城市
+region          float   %9.0g                 东部为2，中部为1，西部为0
+regulated       float   %9.0g                 
+Size            float   %9.0g                 公司规模
+Lev             float   %9.0g                 资产负债率
+ROA             float   %9.0g                 总资产净利润率
+ROE             float   %9.0g                 净资产收益率
+ATO             float   %9.0g                 总资产周转率
+Cashflow        float   %9.0g                 现金流比率
+INV             float   %9.0g                 存货占比
+FIXED           float   %9.0g                 固定资产占比
+Growth          float   %9.0g                 营业收入增长率
+Loss            float   %9.0g                 是否亏损
+Board           float   %9.0g                 董事人数
+Indep           float   %9.0g                 独立董事占比
+Dual            float   %9.0g                 两职合一
+Top1            float   %9.0g                 第一大股东持股比例
+Top5            float   %9.0g                 前五大股东持股比例
+Balance1        float   %9.0g                 股权制衡度
+TobinQ          float   %9.0g                 托宾Q值
+SOE             float   %9.0g                 股权性质
+ListAge         float   %9.0g                 上市年限
+FirmAge         float   %9.0g                 公司成立年限
+INST            float   %9.0g                 机构投资者持股比例
+Mshare          float   %9.0g                 管理层持股比例
+Mfee            float   %9.0g                 管理费用率
+Occupy          float   %9.0g                 大股东资金占用
+Big4            float   %9.0g                 是否四大
+Industry        str2    %9s                   行业
+Employ          float   %9.0g                 员工总人数
+_mB             byte    %23.0g     _merge     Matching result from merge
+SA              double  %10.0g                SA指数
+KZ              double  %10.0g                KZ指数
+FC              double  %10.0g                FC指数
+WW              double  %10.0g                WW指数
+_mC             byte    %23.0g     _merge     Matching result from merge
+treat           byte    %8.0g                 试点省份
+post            byte    %8.0g                 政策后(2017+)
+DID             byte    %8.0g                 绿色金融试验区政策(省份口径)
+treat_city      byte    %8.0g                 
+DID_city        byte    %8.0g                 绿色金融试验区政策(城市口径)
+z_Hz            double  %10.0g                Standardized values of HzE
+z_Bloom         double  %10.0g                Standardized values of BloomE
+ESGgap          double  %10.0g                ESG评级分歧
+ind1            str1    %9s                   
+ind_id          long    %12.0g                group(ind1)
+big             byte    %8.0g                 
+highgap         byte    %8.0g                 
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Sorted by: stkcd  year
+     Note: Dataset has changed since last saved.
+
+. dis "=== summarize ==="
+=== summarize ===
+
+. summarize GWS ESGdis ESGper DID SA KZ FC WW Size Lev ROA ATO Cashflow Growth TobinQ SOE ESGgap, detail
+
+                             GWS
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%    -2.548069      -4.913522
+ 5%    -1.827552      -3.874958
+10%    -1.414214      -3.852901       Obs              12,049
+25%    -.7629145      -3.775102       Sum of wgt.      12,049
+
+50%    -.0470118                      Mean            .001067
+                        Largest       Std. dev.      1.169827
+75%     .6829367       5.438034
+90%     1.510842       5.909008       Variance       1.368494
+95%     2.034739       6.141089       Skewness       .3877071
+99%     3.189516       6.297095       Kurtosis       3.781469
+
+                           ESGdis
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%    -1.543404      -2.582735
+ 5%    -1.127491      -2.505544
+10%    -.9700227      -2.459502       Obs              12,049
+25%    -.7071067      -2.454024       Sum of wgt.      12,049
+
+50%    -.2801975                      Mean           .0085751
+                        Largest       Std. dev.      .9650842
+75%     .6416547       4.376273
+90%     1.399099       4.454266       Variance       .9313875
+95%     1.820509       4.508743       Skewness       .9266454
+99%     2.773359       5.098593       Kurtosis       3.694962
+
+                           ESGper
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%    -2.022186      -3.204952
+ 5%    -1.479282      -3.055433
+10%    -1.166152      -2.933011       Obs              12,049
+25%    -.7071007      -2.806944       Sum of wgt.      12,049
+
+50%    -.0576366                      Mean           .0075081
+                        Largest       Std. dev.       .964821
+75%     .7068782       3.666781
+90%     1.286836       3.817591       Variance       .9308796
+95%     1.608946       4.010012       Skewness       .2213324
+99%     2.331401       4.460147       Kurtosis        2.82036
+
+          绿色金融试验区政策(省份口径)
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%            0              0
+ 5%            0              0
+10%            0              0       Obs              12,049
+25%            0              0       Sum of wgt.      12,049
+
+50%            0                      Mean           .1876504
+                        Largest       Std. dev.       .390449
+75%            0              1
+90%            1              1       Variance       .1524504
+95%            1              1       Skewness       1.600017
+99%            1              1       Kurtosis       3.560055
+
+                          SA指数
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%    -4.545711      -4.561322
+ 5%    -4.327881      -4.561322
+10%    -4.221187      -4.561322       Obs              12,026
+25%    -4.054533      -4.561322       Sum of wgt.      12,026
+
+50%    -3.866678                      Mean          -3.852829
+                        Largest       Std. dev.      .2996457
+75%    -3.669026      -3.064028
+90%     -3.47795      -3.064028       Variance       .0897875
+95%    -3.313918      -3.064028       Skewness       .3068885
+99%    -3.064028      -3.064028       Kurtosis       3.213346
+
+                          KZ指数
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%    -5.440374      -6.564195
+ 5%    -2.539774      -6.564195
+10%    -1.311265      -6.564195       Obs              12,026
+25%      .223168      -6.564195       Sum of wgt.      12,026
+
+50%     1.642484                      Mean           1.404802
+                        Largest       Std. dev.      2.174692
+75%     2.817411       7.704912
+90%     3.852743       7.704912       Variance       4.729286
+95%     4.498776       7.704912       Skewness      -.6863811
+99%     5.874359       7.704912       Kurtosis       4.189309
+
+                          FC指数
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%      .004572        .004572
+ 5%      .009089        .004572
+10%       .01994        .004572       Obs              12,026
+25%      .064003        .004572       Sum of wgt.      12,026
+
+50%      .179522                      Mean           .2513808
+                        Largest       Std. dev.      .2281092
+75%      .390822        .956441
+90%       .60988        .960423       Variance       .0520338
+95%      .723767        .960768       Skewness       .9845672
+99%      .871869        .960992       Kurtosis       3.056679
+
+                          WW指数
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%    -1.218107      -1.218107
+ 5%    -1.195237      -1.218107
+10%    -1.161114      -1.218107       Obs              12,022
+25%    -1.117991      -1.218107       Sum of wgt.      12,022
+
+50%    -1.073844                      Mean          -1.073411
+                        Largest       Std. dev.      .0683319
+75%    -1.030022         -.8403
+90%      -.98444         -.8403       Variance       .0046693
+95%     -.958089         -.8403       Skewness       .1002542
+99%     -.910438         -.8403       Kurtosis       2.968148
+
+                        公司规模
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%     20.52477        19.4149
+ 5%     21.36829       19.63002
+10%     21.76889       19.69331       Obs              12,049
+25%     22.46217        19.7131       Sum of wgt.      12,049
+
+50%     23.31761                      Mean           23.37787
+                        Largest       Std. dev.      1.300078
+75%     24.21115       26.45228
+90%     25.14167       26.45228       Variance       1.690204
+95%     25.80893       26.45228       Skewness       .1969453
+99%     26.42602       26.45228       Kurtosis       2.767953
+
+                       资产负债率
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%     .0738976       .0274426
+ 5%     .1500117       .0274426
+10%     .2039227       .0346914       Obs              12,049
+25%     .3337692       .0346914       Sum of wgt.      12,049
+
+50%     .4922496                      Mean           .4806029
+                        Largest       Std. dev.      .1954022
+75%     .6291413       .9347042
+90%     .7312059       .9347042       Variance        .038182
+95%     .7885808       .9347042       Skewness      -.1097964
+99%     .8866796       .9347042       Kurtosis       2.275156
+
+                    总资产净利润率
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%     -.152113       -.374996
+ 5%     -.045644       -.374996
+10%     -.000458       -.373035       Obs              12,049
+25%      .015322       -.352995       Sum of wgt.      12,049
+
+50%      .040074                      Mean           .0463185
+                        Largest       Std. dev.      .0635124
+75%      .076436        .255226
+90%      .120777        .255226       Variance       .0040338
+95%      .156528        .255226       Skewness      -.4539198
+99%      .220413        .255226       Kurtosis       7.432344
+
+                     总资产周转率
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%      .086908        .053673
+ 5%      .158049        .053673
+10%       .21705        .053673       Obs              12,049
+25%      .363922        .053673       Sum of wgt.      12,049
+
+50%      .567615                      Mean           .6710391
+                        Largest       Std. dev.      .4559379
+75%      .842244       2.906605
+90%     1.235045       2.906605       Variance       .2078793
+95%      1.56305       2.906605       Skewness       1.716356
+99%     2.388071       2.906605       Kurtosis       6.921822
+
+                       现金流比率
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%    -.1273139      -.2261542
+ 5%    -.0433118      -.2244481
+10%    -.0145558      -.1994403       Obs              12,049
+25%     .0207283       -.198908       Sum of wgt.      12,049
+
+50%     .0571591                      Mean           .0608694
+                        Largest       Std. dev.      .0673848
+75%     .0994713       .2656142
+90%     .1467835       .2712901       Variance       .0045407
+95%     .1793691       .2825168       Skewness       .0449098
+99%     .2366336       .2825168       Kurtosis       3.954311
+
+                    营业收入增长率
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%     -.482465       -.654414
+ 5%     -.270928       -.654414
+10%     -.166814       -.654414       Obs              12,046
+25%     -.026747       -.654414       Sum of wgt.      12,046
+
+50%      .091463                      Mean            .138598
+                        Largest       Std. dev.      .3444281
+75%      .235347       3.808222
+90%      .446436       3.808222       Variance       .1186307
+95%      .657109       3.808222       Skewness       3.117754
+99%     1.573358       3.808222       Kurtosis       22.97352
+
+                         托宾Q值
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%      .810643        .788775
+ 5%       .89544        .788775
+10%      .954549        .788775       Obs              12,049
+25%     1.094051        .788775       Sum of wgt.      12,049
+
+50%     1.437272                      Mean           1.887275
+                        Largest       Std. dev.      1.342348
+75%     2.113879       11.42174
+90%     3.314664        13.5269       Variance       1.801899
+95%     4.542844       16.64723       Skewness       3.011857
+99%     7.686789       16.64723       Kurtosis       15.41252
+
+                        股权性质
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%            0              0
+ 5%            0              0
+10%            0              0       Obs              12,049
+25%            0              0       Sum of wgt.      12,049
+
+50%            1                      Mean           .5432816
+                        Largest       Std. dev.      .4981439
+75%            1              1
+90%            1              1       Variance       .2481473
+95%            1              1       Skewness      -.1737787
+99%            1              1       Kurtosis       1.030199
+
+                       ESG评级分歧
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%     .0122278       .0000897
+ 5%     .0645958        .000153
+10%     .1396444       .0005253       Obs              12,049
+25%     .3418502       .0006575       Sum of wgt.      12,049
+
+50%     .7150573                      Mean           .8766858
+                        Largest       Std. dev.       .706319
+75%     1.241429       4.872633
+90%      1.83373        4.89797       Variance       .4988865
+95%     2.244024       4.914652       Skewness       1.335266
+99%      3.16358       5.463566       Kurtosis       5.279716
+
+. 
+. save "`W'/analysis.dta", replace
+(file E:/2026-12-04-11-41-00/.workbuddy/stata_check/analysis.dta not found)
+file E:/2026-12-04-11-41-00/.workbuddy/stata_check/analysis.dta saved
+
+. dis "PREP_DONE obs=" _N
+PREP_DONE obs=12049
+
+. 
+end of do-file

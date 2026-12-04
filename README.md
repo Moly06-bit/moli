@@ -13,8 +13,9 @@
 | `did-2x2/` | 双向差分 2×2 四格图与绘图脚本 | 5 |
 | `did-heterogeneity/` | 异质性分析：分组回归、交互项、三线表、结果图与报告 | 13 |
 | `did-mechanism/` | 机制检验：探针、调试、结果 CSV 与制表脚本 | 9 |
+| `green-finance-greenwashing/` | 绿色金融试验区政策与企业漂绿：TWFE-DID、结构分解、机制与异质性、空间 DID 与 SAR（HTML/DOCX/MD 报告、10 张三线表、图、CSV、Stata do 与日志） | 23 |
 
-共 74 个文件（含各目录 README 与上传说明），未压缩约 4.5 MB、压缩包约 2.7 MB。
+原有 74 个文件（含各目录 README 与上传说明），未压缩约 4.5 MB、压缩包约 2.7 MB；2026-12-04 新增 `green-finance-greenwashing/` 模块（23 个文件），详见该目录 README。
 
 ## 主要结论
 

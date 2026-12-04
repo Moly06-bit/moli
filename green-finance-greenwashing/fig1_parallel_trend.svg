@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" width="1000" height="560">
+<rect width="1000" height="560" fill="#ffffff"/>
+<text x="500" y="34" text-anchor="middle" font-family="SimHei,Microsoft YaHei,sans-serif" font-size="22" fill="#111">图1  平行趋势与动态效应（非国有企业）</text>
+<line x1="95" y1="461.9" x2="960" y2="461.9" stroke="#e8e8e8" stroke-width="1"/>
+<text x="85" y="465.9" text-anchor="end" font-family="Georgia,serif" font-size="12" fill="#666">-0.5</text>
+<line x1="95" y1="331.3" x2="960" y2="331.3" stroke="#e8e8e8" stroke-width="1"/>
+<text x="85" y="335.3" text-anchor="end" font-family="Georgia,serif" font-size="12" fill="#666">0.0</text>
+<line x1="95" y1="200.6" x2="960" y2="200.6" stroke="#e8e8e8" stroke-width="1"/>
+<text x="85" y="204.6" text-anchor="end" font-family="Georgia,serif" font-size="12" fill="#666">0.5</text>
+<line x1="95" y1="70.0" x2="960" y2="70.0" stroke="#e8e8e8" stroke-width="1"/>
+<text x="85" y="74.0" text-anchor="end" font-family="Georgia,serif" font-size="12" fill="#666">1.0</text>
+<text x="95.0" y="497" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#666">-6</text>
+<text x="161.5" y="497" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#666">-5</text>
+<text x="228.1" y="497" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#666">-4</text>
+<text x="294.6" y="497" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#666">-3</text>
+<text x="361.2" y="497" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#666">-2</text>
+<text x="427.7" y="497" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#666">-1</text>
+<text x="494.2" y="497" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#666">0</text>
+<text x="560.8" y="497" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#666">1</text>
+<text x="627.3" y="497" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#666">2</text>
+<text x="693.8" y="497" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#666">3</text>
+<text x="760.4" y="497" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#666">4</text>
+<text x="826.9" y="497" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#666">5</text>
+<text x="893.5" y="497" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#666">6</text>
+<text x="960.0" y="497" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#666">7</text>
+<line x1="95" y1="331.3" x2="960" y2="331.3" stroke="#d33" stroke-width="1.6" stroke-dasharray="7,5"/>
+<line x1="461.0" y1="70" x2="461.0" y2="475" stroke="#999" stroke-width="1" stroke-dasharray="3,4"/>
+<line x1="95.0" y1="443.4" x2="95.0" y2="207.8" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="90.0" y1="443.4" x2="100.0" y2="443.4" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="90.0" y1="207.8" x2="100.0" y2="207.8" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="161.5" y1="453.4" x2="161.5" y2="232.0" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="156.5" y1="453.4" x2="166.5" y2="453.4" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="156.5" y1="232.0" x2="166.5" y2="232.0" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="228.1" y1="460.5" x2="228.1" y2="249.1" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="223.1" y1="460.5" x2="233.1" y2="460.5" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="223.1" y1="249.1" x2="233.1" y2="249.1" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="294.6" y1="454.3" x2="294.6" y2="279.4" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="289.6" y1="454.3" x2="299.6" y2="454.3" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="289.6" y1="279.4" x2="299.6" y2="279.4" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="361.2" y1="433.7" x2="361.2" y2="295.0" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="356.2" y1="433.7" x2="366.2" y2="433.7" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="356.2" y1="295.0" x2="366.2" y2="295.0" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="427.7" y1="331.3" x2="427.7" y2="331.3" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="422.7" y1="331.3" x2="432.7" y2="331.3" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="422.7" y1="331.3" x2="432.7" y2="331.3" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="494.2" y1="379.0" x2="494.2" y2="235.3" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="489.2" y1="379.0" x2="499.2" y2="379.0" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="489.2" y1="235.3" x2="499.2" y2="235.3" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="560.8" y1="376.5" x2="560.8" y2="228.8" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="555.8" y1="376.5" x2="565.8" y2="376.5" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="555.8" y1="228.8" x2="565.8" y2="228.8" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="627.3" y1="371.9" x2="627.3" y2="211.9" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="622.3" y1="371.9" x2="632.3" y2="371.9" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="622.3" y1="211.9" x2="632.3" y2="211.9" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="693.8" y1="354.1" x2="693.8" y2="180.1" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="688.8" y1="354.1" x2="698.8" y2="354.1" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="688.8" y1="180.1" x2="698.8" y2="180.1" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="760.4" y1="330.0" x2="760.4" y2="146.5" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="755.4" y1="330.0" x2="765.4" y2="330.0" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="755.4" y1="146.5" x2="765.4" y2="146.5" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="826.9" y1="314.1" x2="826.9" y2="109.2" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="821.9" y1="314.1" x2="831.9" y2="314.1" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="821.9" y1="109.2" x2="831.9" y2="109.2" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="893.5" y1="313.3" x2="893.5" y2="120.9" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="888.5" y1="313.3" x2="898.5" y2="313.3" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="888.5" y1="120.9" x2="898.5" y2="120.9" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="960.0" y1="320.2" x2="960.0" y2="134.1" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="955.0" y1="320.2" x2="965.0" y2="320.2" stroke="#1f4e79" stroke-width="1.4"/>
+<line x1="955.0" y1="134.1" x2="965.0" y2="134.1" stroke="#1f4e79" stroke-width="1.4"/>
+<polyline points="95.0,325.6 161.5,342.7 228.1,354.8 294.6,366.8 361.2,364.3 427.7,331.3 494.2,307.2 560.8,302.6 627.3,291.9 693.8,267.1 760.4,238.2 826.9,211.6 893.5,217.1 960.0,227.2" fill="none" stroke="#1f4e79" stroke-width="2.6"/>
+<circle cx="95.0" cy="325.6" r="4.5" fill="#d33" stroke="#fff" stroke-width="1"/>
+<circle cx="161.5" cy="342.7" r="4.5" fill="#d33" stroke="#fff" stroke-width="1"/>
+<circle cx="228.1" cy="354.8" r="4.5" fill="#d33" stroke="#fff" stroke-width="1"/>
+<circle cx="294.6" cy="366.8" r="4.5" fill="#d33" stroke="#fff" stroke-width="1"/>
+<circle cx="361.2" cy="364.3" r="4.5" fill="#d33" stroke="#fff" stroke-width="1"/>
+<circle cx="427.7" cy="331.3" r="4.5" fill="#d33" stroke="#fff" stroke-width="1"/>
+<circle cx="494.2" cy="307.2" r="4.5" fill="#d33" stroke="#fff" stroke-width="1"/>
+<circle cx="560.8" cy="302.6" r="4.5" fill="#d33" stroke="#fff" stroke-width="1"/>
+<circle cx="627.3" cy="291.9" r="4.5" fill="#d33" stroke="#fff" stroke-width="1"/>
+<circle cx="693.8" cy="267.1" r="4.5" fill="#d33" stroke="#fff" stroke-width="1"/>
+<circle cx="760.4" cy="238.2" r="4.5" fill="#d33" stroke="#fff" stroke-width="1"/>
+<circle cx="826.9" cy="211.6" r="4.5" fill="#d33" stroke="#fff" stroke-width="1"/>
+<circle cx="893.5" cy="217.1" r="4.5" fill="#d33" stroke="#fff" stroke-width="1"/>
+<circle cx="960.0" cy="227.2" r="4.5" fill="#d33" stroke="#fff" stroke-width="1"/>
+<text x="500" y="527" text-anchor="middle" font-family="SimHei,Microsoft YaHei,sans-serif" font-size="15" fill="#333">相对政策年份（2017 = 0）</text>
+<text x="22" y="272" text-anchor="middle" font-family="SimHei,Microsoft YaHei,sans-serif" font-size="15" fill="#333" transform="rotate(-90 22 272)">政策效应（漂绿 GWS）</text>
+<text x="500" y="548" text-anchor="middle" font-family="SimSun,serif" font-size="12" fill="#777">95% 置信区间；企业层面聚类稳健标准误；基准期 = 2016 年</text>
+</svg>
